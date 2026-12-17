@@ -26,6 +26,8 @@
   var lastCanvas = null;
 
   function say(t) { statusEl.textContent = t || ''; }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+  function pickLabel(t) { pickBtn.textContent = t; }
   function progress(p) {
     if (p == null) { bar.classList.remove('on'); return; }
     bar.classList.add('on');
@@ -152,8 +154,12 @@
   async function run(file) {
     try {
       pickBtn.disabled = true;
+      pickLabel('بنجهز الصورة…');
+      buzz(8);
       actions.classList.add('hidden');
       again.classList.add('hidden');
+      saveBtn.disabled = true;
+      shareBtn.disabled = true;
       say('بنقرا الصورة…');
       progress(0.02);
       var img = await loadBitmap(file);
@@ -189,7 +195,10 @@
       actions.classList.remove('hidden');
       again.classList.remove('hidden');
       pickBtn.classList.add('hidden');
+      pickLabel('اختار صورة');
       saveBtn.disabled = false;
+      shareBtn.disabled = false;
+      buzz(12);
       if (navigator.canShare && window.File) {
         try {
           var f = new File([resultBlob], resultName, { type: 'image/png' });
@@ -201,6 +210,8 @@
       }
     } catch (err) {
       progress(null);
+      pickBtn.disabled = false;
+      pickLabel('اختار صورة');
       var msg = err && err.message ? String(err.message) : '';
       if (/fetch|network|wasm|Failed to load|magic/i.test(msg)) {
         say('الأداة مش عرفت تنزّل. اتأكد إن فيه نت وجرب تاني.');
@@ -211,7 +222,7 @@
     }
   }
 
-  pickBtn.addEventListener('click', function () { fileInput.click(); });
+  pickBtn.addEventListener('click', function () { buzz(6); fileInput.click(); });
   fileInput.addEventListener('change', function () {
     var f = fileInput.files && fileInput.files[0];
     if (f) run(f);
@@ -223,6 +234,7 @@
     var url = URL.createObjectURL(resultBlob);
     var a = document.createElement('a');
     a.href = url; a.download = resultName;
+    buzz(10);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   });
