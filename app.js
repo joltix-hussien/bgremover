@@ -195,6 +195,7 @@
       actions.classList.remove('hidden');
       again.classList.remove('hidden');
       pickBtn.classList.add('hidden');
+      document.getElementById('chips').classList.add('hidden');
       pickLabel('اختار صورة');
       saveBtn.disabled = false;
       shareBtn.disabled = false;
@@ -250,6 +251,7 @@
   resetBtn.addEventListener('click', function () {
     pickBtn.disabled = false;
     pickBtn.classList.remove('hidden');
+    document.getElementById('chips').classList.remove('hidden');
     stage.classList.remove('on');
     actions.classList.add('hidden');
     again.classList.add('hidden');
